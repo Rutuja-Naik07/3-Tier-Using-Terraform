@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Enchanted 3-Tier Castle: Terraform Spellbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ead4;--card:#fbf5e4;--ink:#2a2118;--mute:#6b5a43;--gold:#8a6414;--line:#c9b27c;--ok:#2f6b3a;--bad:#9b2226;--web:#2b5d8a;--app:#6a3d8f;--db:#8a5a14;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14102a;--card:#1f1a3d;--ink:#f0e6c8;--mute:#b6a98a;--gold:#e0b84f;--line:#4a3f78;--ok:#7bd88f;--bad:#ff7b7f;--web:#6fb3ff;--app:#c79bff;--db:#f0b860}}
+:root[data-theme="dark"]{--bg:#14102a;--card:#1f1a3d;--ink:#f0e6c8;--mute:#b6a98a;--gold:#e0b84f;--line:#4a3f78;--ok:#7bd88f;--bad:#ff7b7f;--web:#6fb3ff;--app:#c79bff;--db:#f0b860}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Crimson Text",Georgia,serif}
+h1,h2,h3,button,.tab{font-family:Cinzel,Georgia,serif}
+main{max-width:980px;margin:0 auto;padding:0 18px 60px}
+header{text-align:center;padding:48px 10px 20px}
+h1{font-size:clamp(28px,6vw,48px);margin:0 0 8px;color:var(--gold);letter-spacing:.02em}
+header p{max-width:62ch;margin:0 auto;color:var(--mute)}
+h2{font-size:26px;margin:46px 0 6px;color:var(--gold)}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+button{cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:8px;padding:9px 14px;font-size:14px}
+button:hover{background:var(--gold);color:var(--bg)}button:focus-visible,svg g:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#theme{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px}
+svg{width:100%;height:auto;display:block}
+svg .az{fill:none;stroke:var(--line);stroke-dasharray:6 5;stroke-width:1.5}
+svg g.n{cursor:pointer}svg g.n rect{stroke-width:2;transition:opacity .3s}
+svg g.n:hover rect,svg g.n.sel rect{stroke-width:4}
+svg text{font:600 13px Cinzel,Georgia,serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
+svg g.dead{opacity:.25}
+.w rect{fill:color-mix(in srgb,var(--web) 22%,var(--card));stroke:var(--web)}.a rect{fill:color-mix(in srgb,var(--app) 22%,var(--card));stroke:var(--app)}.d rect{fill:color-mix(in srgb,var(--db) 22%,var(--card));stroke:var(--db)}.x rect{fill:var(--card);stroke:var(--gold)}
+#info{margin-top:12px;min-height:150px}
+#info h3{margin:0 0 4px;font-size:20px}.tag{display:inline-block;font-size:14px;border:1px solid var(--line);border-radius:20px;padding:0 10px;margin:4px 6px 0 0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sim button{margin:0 8px 8px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;min-height:34px;margin:6px 0}
+.chip{font-size:22px;animation:pop .4s}@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.chip{animation:none}}
+#log{font:15px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:96px;max-height:180px;overflow:auto}
+#log p{margin:0 0 4px}.good{color:var(--ok)}.warn{color:var(--bad)}
+.flip{cursor:pointer;text-align:left;width:100%;font-family:"Crimson Text",Georgia,serif;font-size:18px;padding:16px;min-height:150px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+.flip:hover{background:var(--card);color:var(--ink);border-color:var(--gold)}
+.flip b{font-family:Cinzel,Georgia,serif;color:var(--gold);display:block;margin-bottom:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tab[aria-selected=true]{background:var(--gold);color:var(--bg)}
+pre{margin:0;overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font:700 17px Cinzel,Georgia,serif;color:var(--gold)}details[open] summary{margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-size:17px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-family:Cinzel,Georgia,serif;color:var(--gold)}
+.scroll{overflow-x:auto}
+</style></head><body>
+<button id="theme" aria-label="Toggle light or dark">Lumos / Nox</button>
+<main>
+<header>
+<h1>The Enchanted 3-Tier Castle</h1>
+<p>A highly available web application, conjured entirely from Terraform code. Click the glowing parts of the castle, cast a traffic surge, or send a Dementor to attack a data centre.</p>
+</header>
+
+<h2>The Castle Map</h2>
+<p class="sub">Click any room to learn what it does and which Terraform file creates it.</p>
+<div class="card"><svg id="map" viewBox="0 0 700 360" role="img" aria-label="Architecture diagram: internet, load balancer, two availability zones each with web, NAT, app and database tiers"></svg></div>
+<div class="card" id="info" aria-live="polite"><h3>Pick a room above</h3><p>Every box is a real AWS resource. Blue is the public web tier, purple the private app tier, gold the sealed database vault.</p></div>
+
+<h2>Cast a Spell: Load and Disaster Simulator</h2>
+<p class="sub">See how the architecture handles pressure and failure.</p>
+<div class="card sim">
+<button id="surge">Traffic surge: a crowd of Muggles arrives</button>
+<button id="kill">Dementors attack AZ-a</button>
+<button id="heal">Cast Reparo (restore)</button>
+<button id="calm">Traffic calms down</button>
+<div class="chips" id="chipsA" aria-label="Web servers in AZ-a"></div>
+<div class="chips" id="chipsB" aria-label="Web servers in AZ-b"></div>
+<div id="log" role="log" aria-live="polite"></div>
+</div>
+
+<h2>Why Terraform Is the Wand</h2>
+<p class="sub">A wand repeats the same spell exactly each time. Terraform does that for infrastructure: you describe what you want, it works out how to build it.</p>
+<div class="card">
+<div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true" data-t="init">init</button><button class="tab" role="tab" aria-selected="false" data-t="plan">plan</button><button class="tab" role="tab" aria-selected="false" data-t="apply">apply</button><button class="tab" role="tab" aria-selected="false" data-t="destroy">destroy</button></div>
+<p id="tdesc"></p><pre id="tout"></pre>
+</div>
+
+<h2>Key Advantages</h2>
+<p class="sub">Click a card to flip it from the spell to the real-world benefit.</p>
+<div class="grid" id="adv"></div>
+
+<h2>Real Production Stories</h2>
+<details open><summary>Scenario 1: A flash sale on an e-commerce site</summary>
+<p><b>Situation:</b> A festival sale is announced and traffic jumps from 500 to 20,000 requests a minute within minutes.</p>
+<p><b>What happens:</b> Average CPU on the web servers crosses 50%. The Auto Scaling policy in <code>auto-scaling-group.tf</code> launches new Apache servers from the launch template, and the load balancer starts sending them traffic once their health checks pass. When the sale ends, the group scales back down, so you stop paying for idle servers.</p>
+<p><b>Why it works:</b> Nobody logged in to add servers. The scaling rule was written once, in code.</p></details>
+<details><summary>Scenario 2: A whole data centre fails during banking hours</summary>
+<p><b>Situation:</b> AZ-a loses power in the middle of a payment run.</p>
+<p><b>What happens:</b> The ALB health checks fail for every server in AZ-a and traffic moves to AZ-b within seconds. RDS Multi-AZ promotes the standby database in AZ-b, usually within one to two minutes, and the endpoint name stays the same so the app reconnects by itself. Auto Scaling then launches replacements in the healthy zone.</p>
+<p><b>Why it works:</b> Every tier exists in two zones. Because the NAT gateways are per zone, the surviving zone never loses its outbound internet.</p></details>
+
+<h2>The Files in Your Spellbook</h2>
+<div class="card scroll"><table>
+<tr><th>File</th><th>What it conjures</th></tr>
+<tr><td>provider.tf, variables.tf</td><td>AWS provider, zone and AMI lookups, and every setting you can tune</td></tr>
+<tr><td>vpc.tf, subnets.tf</td><td>The network and six subnets: two public, two private app, two private database</td></tr>
+<tr><td>igw.tf, nat_gateway.tf, route_private.tf</td><td>Internet door, per-zone NAT gateways, and routing. The database subnets get no internet route</td></tr>
+<tr><td>alb_sg.tf, web_sg.tf, app_sg.tf, db_sg.tf</td><td>Chained firewalls: internet to ALB to web to app to database, each allowing only the tier before it</td></tr>
+<tr><td>alb.tf, auto-scaling-group.tf, install-apache.sh</td><td>Load balancer, self-healing and self-scaling web servers, and the Apache install script</td></tr>
+<tr><td>ec2.tf, rds.tf, outputs.tf</td><td>App servers, Multi-AZ MySQL database, and the URL to open when it finishes</td></tr>
+</table></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const INFO={
+net:["The Muggle World","Internet users","Visitors arrive here. They can only ever reach the load balancer, never a server directly.","igw.tf","Internet Gateway"],
+alb:["The Great Hall Doors","Application Load Balancer","Spreads each request across healthy web servers in both zones and stops sending traffic to any server that fails its health check.","alb.tf, alb_sg.tf","Public subnets, port 80"],
+web:["The Common Rooms","Web tier: Apache on EC2 (Auto Scaling Group)","Serves the website. The group keeps at least 2 servers running, adds more when CPU passes 50%, and replaces any that fail. Each server is built by install-apache.sh.","auto-scaling-group.tf, web_sg.tf, install-apache.sh","Accepts traffic only from the ALB"],
+nat:["The Owl Post","NAT Gateway","Lets private servers fetch updates and patches from the internet without letting the internet connect back in. One per zone so a zone failure stays contained.","nat_gateway.tf, route_private.tf","Outbound only"],
+app:["The Ministry Offices","App tier: EC2 in private subnets","Runs business logic on port 8080. It has no public address, and only the web tier may talk to it.","ec2.tf, app_sg.tf","Private subnet, port 8080"],
+db:["Gringotts Vault","Database tier: RDS MySQL, Multi-AZ","The primary database lives in one zone and a synchronised standby in the other. If the primary fails, AWS promotes the standby automatically. Storage is encrypted, backups kept 7 days, and the subnets have no internet route.","rds.tf, db_sg.tf","Private subnet, port 3306 from the app tier only"]};
+const N=[["net",290,10,120,34,"x","The Internet"],["alb",130,64,440,36,"x","Application Load Balancer"]];
+["a","b"].forEach((z,i)=>{const x=i?375:55;
+N.push(["web"+z,x,140,270,32,"w","Web: Apache ASG"],["nat"+z,x,180,270,28,"x","NAT Gateway"],["app"+z,x,216,270,32,"a","App: EC2"],["db"+z,x,256,270,32,"d",i?"RDS Standby":"RDS Primary"]);});
+const svg=$("#map");let h='<rect class="az" x="40" y="118" width="300" height="190" rx="12"/><rect class="az" x="360" y="118" width="300" height="190" rx="12"/><text x="190" y="334">Availability Zone A</text><text x="510" y="334">Availability Zone B</text>';
+h+='<path d="M350 44V64M190 100V118M510 100V118" stroke="var(--gold)" stroke-width="2" fill="none"/>';
+N.forEach(n=>{h+=`<g class="n ${n[5]}" id="g-${n[0]}" data-k="${/^(net|alb)$/.test(n[0])?n[0]:n[0].slice(0,-1)}" tabindex="0" role="button" aria-label="${n[6]}"><rect x="${n[1]}" y="${n[2]}" width="${n[3]}" height="${n[4]}" rx="8"/><text x="${n[1]+n[3]/2}" y="${n[2]+n[4]/2+5}">${n[6]}</text></g>`});
+svg.innerHTML=h;
+function show(k,el){const i=INFO[k];document.querySelectorAll("#map g").forEach(g=>g.classList.remove("sel"));el.classList.add("sel");
+$("#info").innerHTML=`<h3>${i[0]}</h3><div><b>${i[1]}</b></div><p>${i[2]}</p><span class="tag">File: ${i[3]}</span><span class="tag">${i[4]}</span>`}
+svg.querySelectorAll("g.n").forEach(g=>{const f=()=>show(g.dataset.k.replace(/^net.*/,"net"),g);g.onclick=f;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
+
+let n=2,down=null;
+const log=(t,c="")=>{const p=document.createElement("p");p.className=c;p.textContent=t;$("#log").prepend(p)};
+function render(){const a=down==="a"?0:(down==="b"?n:Math.ceil(n/2)),b=n-a;
+$("#chipsA").innerHTML="<small>AZ-a</small> "+(down==="a"?"💀 offline":"🧙".repeat(a).split("").length?Array(a).fill('<span class="chip">🧙</span>').join(""):"");
+$("#chipsB").innerHTML="<small>AZ-b</small> "+(down==="b"?"💀 offline":Array(b).fill('<span class="chip">🧙</span>').join(""));
+["web","nat","app","db"].forEach(k=>{const e=$("#g-"+k+"a");e&&e.classList.toggle("dead",down==="a");const f=$("#g-"+k+"b");f&&f.classList.toggle("dead",down==="b")});
+$("#g-dbb rect").style.stroke=down==="a"?"var(--ok)":"";}
+$("#surge").onclick=()=>{if(n>=6){log("Already at the maximum of 6 servers (asg_max_size).","warn");return}
+log("Traffic spike. Average CPU passes 50%.","warn");setTimeout(()=>{n=Math.min(6,n+2);log(`Auto Scaling launched 2 servers from the launch template. Now ${n} running. The ALB adds them after health checks pass.`,"good");render()},600)};
+$("#calm").onclick=()=>{if(n<=2){log("Already at the minimum of 2 servers (asg_min_size).");return}n=Math.max(2,n-2);log(`CPU is low. Scaled in to ${n} servers, so you pay for less.`,"good");render()};
+$("#kill").onclick=()=>{if(down){log("A zone is already down. Restore it first.");return}down="a";
+log("Dementors attack AZ-a. Its servers stop answering.","warn");render();
+setTimeout(()=>{log("ALB health checks fail for AZ-a. All traffic now goes to AZ-b.","good")},500);
+setTimeout(()=>{log("RDS Multi-AZ promotes the standby in AZ-b to primary. Same endpoint, no code change.","good")},1100);
+setTimeout(()=>{if(down==="a"){log("Auto Scaling replaces lost capacity in the healthy zone. The site never went down.","good")}},1700)};
+$("#heal").onclick=()=>{if(!down){log("Nothing to repair.");return}down=null;log("Reparo! AZ-a is back. Auto Scaling rebalances servers across both zones.","good");render()};
+log("The castle is calm: 2 web servers, one in each zone. Try casting a spell.");render();
+
+const T={init:["Downloads the AWS provider and prepares the working folder.","$ terraform init\nInitializing the backend...\nInstalling hashicorp/aws v5.x...\nTerraform has been successfully initialized!"],
+plan:["A dry run. Shows exactly what will be created, changed or destroyed. Nothing is built yet, so it is safe to review.","$ terraform plan -var=\"db_password=...\"\n  + aws_vpc.main\n  + aws_subnet.public[0..1], private_app[0..1], private_db[0..1]\n  + aws_nat_gateway.nat[0..1]\n  + aws_lb.web\n  + aws_autoscaling_group.web\n  + aws_db_instance.main (multi_az = true)\nPlan: ~40 to add, 0 to change, 0 to destroy."],
+apply:["Builds everything in the right order. Terraform knows the subnets must exist before the NAT gateways, and the NAT gateways before the private routes.","$ terraform apply -var=\"db_password=...\"\naws_vpc.main: Creation complete\naws_internet_gateway.igw: Creation complete\naws_lb.web: Creation complete\naws_db_instance.main: Creation complete (can take 10 minutes)\n\nOutputs:\nalb_dns_name = \"three-tier-alb-123456.ap-south-1.elb.amazonaws.com\""],
+destroy:["Removes every resource it created, in reverse order, so no forgotten servers keep billing you.","$ terraform destroy -var=\"db_password=...\"\nPlan: 0 to add, 0 to change, ~40 to destroy.\nDestroy complete! Resources: ~40 destroyed."]};
+function tab(k){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===k));$("#tdesc").textContent=T[k][0];$("#tout").textContent=T[k][1]}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.t));tab("init");
+
+const A=[["Write once, rebuild anywhere","Copy the folder, change the region variable, and an identical castle appears in another country."],["Self-healing","A crashed server fails its health check and the Auto Scaling Group replaces it without anyone being paged."],["Elastic cost","Servers appear for busy hours and vanish afterwards, within the minimum and maximum you set."],["Survives a zone failure","Every tier lives in two Availability Zones, including a standby database with automatic failover."],["Layered security","Each firewall only trusts the tier before it. The database has no internet route and no public address."],["Reviewable and versioned","Infrastructure is plain text in Git. Teammates review a plan before anything changes, and you can roll back."]];
+$("#adv").innerHTML=A.map(a=>`<button class="flip" data-f="0" data-s="${a[0]}" data-b="${a[1]}"><b>${a[0]}</b><span>Click to reveal</span></button>`).join("");
+document.querySelectorAll(".flip").forEach(b=>b.onclick=()=>{const o=b.dataset.f==="1";b.dataset.f=o?"0":"1";b.querySelector("span").textContent=o?"Click to reveal":b.dataset.b});
+$("#theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"};
+</script></body></html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-Tier Architecture using Terraform</title>
+<style>
+body{margin:0;background:#14102a;color:#f0e6c8;font:18px/1.5 Georgia,serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+h1{color:#e0b84f;text-align:center;margin:20px 0 6px;font-size:clamp(26px,5vw,42px)}
+h2{color:#e0b84f;margin:36px 0 8px}
+.c{text-align:center;color:#b6a98a;margin:0 0 10px}
+.badge{display:inline-block;border:1px solid #4a3f78;border-radius:20px;padding:2px 14px;margin:4px;background:#1f1a3d}
+.flow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0}
+.box{flex:1 1 120px;max-width:140px;text-align:center;padding:12px 6px;border:2px solid #4a3f78;border-radius:10px;background:#1f1a3d;cursor:pointer;transition:.3s}
+.box small{display:block;color:#b6a98a;font-size:13px}
+.box.on{transform:scale(1.08);box-shadow:0 0 18px #e0b84f;border-color:#e0b84f}
+.web{border-color:#6fb3ff}.app{border-color:#c79bff}.db{border-color:#f0b860}
+button{background:#e0b84f;color:#14102a;border:0;border-radius:8px;padding:12px 22px;font:bold 17px Georgia,serif;cursor:pointer}
+#msg{min-height:70px;margin:14px 0;padding:14px;border:1px solid #4a3f78;border-radius:10px;background:#1f1a3d}
+.az{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.az div{border:2px dashed #4a3f78;border-radius:12px;padding:12px;text-align:center}
+.az p{margin:6px 0;padding:6px;border-radius:8px;background:#1f1a3d}
+@media(max-width:600px){.az{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>This is a Highly Available 3-Tier Project</h1>
+<p class="c">Built with Terraform on AWS</p>
+<p class="c"><span class="badge">Served by: i-0abc123def456789</span><span class="badge">Zone: ap-south-1a</span></p>
+<p class="c">Refresh the page. The load balancer may hand you to a different server or zone.</p>
+
+<h2>How a request travels</h2>
+<p class="c">Press the button, or click any box to learn what it does.</p>
+<div class="flow" id="flow"></div>
+<p class="c"><button id="go">Send a request</button></p>
+<div id="msg">Press <b>Send a request</b> to follow a visitor through the architecture.</div>
+
+<h2>Architecture diagram</h2>
+<div class="az">
+<div><b>Availability Zone A</b>
+<p style="border:1px solid #6fb3ff">Public subnet: Web server (Apache) + NAT</p>
+<p style="border:1px solid #c79bff">Private subnet: App server :8080</p>
+<p style="border:1px solid #f0b860">Private subnet: RDS Primary :3306</p></div>
+<div><b>Availability Zone B</b>
+<p style="border:1px solid #6fb3ff">Public subnet: Web server (Apache) + NAT</p>
+<p style="border:1px solid #c79bff">Private subnet: App server :8080</p>
+<p style="border:1px solid #f0b860">Private subnet: RDS Standby (auto failover)</p></div>
+</div>
+<p class="c" style="margin-top:12px">Internet Gateway and the Application Load Balancer span both zones. Auto Scaling adds or replaces web servers automatically.</p>
+
+<h2>Why this design</h2>
+<ul>
+<li><b>High availability:</b> every tier exists in two zones. If one fails, the other keeps serving.</li>
+<li><b>Auto scaling:</b> more web servers appear when CPU passes 50%.</li>
+<li><b>Security:</b> each security group trusts only the tier before it. The database has no internet access.</li>
+<li><b>Terraform:</b> the whole stack is code, so it can be rebuilt or destroyed with one command.</li>
+</ul>
+</main>
+<script>
+var S=[
+["User","Browser","A visitor types the load balancer address into the browser."],
+["Internet","Public network","The request travels across the public internet to AWS."],
+["Internet Gateway","igw.tf","The only door into the VPC from the internet. It passes the request to the public subnets."],
+["Load Balancer","alb.tf, port 80","The Application Load Balancer picks a healthy web server in either zone. Servers that fail health checks get no traffic.","web"],
+["Web Tier","Apache, Auto Scaling","An Apache server (this one: i-0abc123def456789) receives the request. It accepts traffic only from the load balancer.","web"],
+["App Tier","Private, port 8080","The web tier calls the application servers in private subnets. They have no public address.","app"],
+["Database","RDS MySQL, port 3306","The app reads and writes data in the database. Only the app tier may connect. A standby in the other zone takes over if the primary fails.","db"]];
+var f=document.getElementById("flow"),m=document.getElementById("msg"),B=[];
+S.forEach(function(s,i){var d=document.createElement("div");d.className="box "+(s[3]||"");
+d.innerHTML="<b>"+s[0]+"</b><small>"+s[1]+"</small>";d.onclick=function(){show(i)};f.appendChild(d);B.push(d)});
+function show(i){B.forEach(function(b){b.classList.remove("on")});B[i].classList.add("on");
+m.innerHTML="<b>Step "+(i+1)+": "+S[i][0]+"</b><br>"+S[i][2]}
+document.getElementById("go").onclick=function(){S.forEach(function(s,i){setTimeout(function(){show(i)},i*1600)})};
+</script></body></html>

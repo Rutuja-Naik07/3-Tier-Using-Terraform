@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build a 3-Tier AWS Architecture with Terraform: Step-by-Step Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#16192e;--mute:#5a6078;--line:#dde1ee;--pri:#5b4de0;--web:#1f6fd0;--app:#8a3fd0;--db:#d9730d;--mon:#0b9a88;--alert:#d63a3a;--s3:#2f9e44;--code:#14172b;--hero:#1c1656;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1120;--card:#1a1d33;--ink:#eceefc;--mute:#a3a9c6;--line:#30345a;--pri:#a79cff;--web:#6fb3ff;--app:#c79bff;--db:#f5b060;--mon:#4fd6c3;--alert:#ff7b7b;--s3:#7fdc8f;--code:#0a0b17;--hero:#150f45}}
+:root[data-theme="dark"]{--bg:#0f1120;--card:#1a1d33;--ink:#eceefc;--mute:#a3a9c6;--line:#30345a;--pri:#a79cff;--web:#6fb3ff;--app:#c79bff;--db:#f5b060;--mon:#4fd6c3;--alert:#ff7b7b;--s3:#7fdc8f;--code:#0a0b17;--hero:#150f45}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(60px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Georgia,sans-serif;line-height:1.15;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hero);z-index:20}
+nav{position:sticky;top:0;z-index:10;background:var(--hero);display:flex;gap:6px;overflow-x:auto;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;align-items:center}
+nav a{white-space:nowrap;color:#e9e6ff;text-decoration:none;font-size:15px;padding:5px 12px;border-radius:20px;border:1px solid #4a4290}
+nav a:hover{background:#3a2fa8}
+#theme{margin-left:auto;font:inherit;font-size:14px;color:#e9e6ff;background:none;border:1px solid #4a4290;border-radius:20px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.hero{background:var(--hero);color:#fff;padding:54px 18px 46px}
+.wrap{max-width:960px;margin:0 auto}
+.hero h1{font-size:clamp(32px,6.5vw,58px);font-weight:800;max-width:18ch}
+.hero p{color:#c9c5f2;max-width:58ch;margin:14px 0 0;font-size:20px}
+.by{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;color:#d8d4ff}
+.by a{color:#fff;text-decoration:none;border:1px solid #6a5fd0;border-radius:8px;padding:5px 12px;font-size:16px}.by a:hover{background:#3a2fa8}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:-26px auto 0;max-width:960px;padding:0 18px;position:relative}
+.map a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink);box-shadow:0 8px 20px rgba(20,20,60,.12)}
+.map a:hover{border-color:var(--pri)}.map b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:18px}.map span{color:var(--mute);font-size:15px}
+.map i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700;margin-bottom:6px}
+main{max-width:960px;margin:0 auto;padding:0 18px 70px}
+.ch{margin-top:72px}
+.chh{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.chh .num{flex:none;width:54px;height:54px;border-radius:14px;background:var(--pri);color:#fff;display:grid;place-items:center;font:800 28px "Bricolage Grotesque",sans-serif}
+.chh h2{font-size:clamp(26px,4.5vw,36px)}.chh p{margin:2px 0 0;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+button:hover{border-color:var(--pri)}button:focus-visible,a:focus-visible,summary:focus-visible,svg g:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-selected=true],.play{background:var(--pri);color:#fff;border-color:var(--pri)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.three .card b{font-family:"Bricolage Grotesque",sans-serif;font-size:19px;display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.two h3{font-size:20px;margin-bottom:8px}.bad{border-top:5px solid var(--alert)}.good{border-top:5px solid var(--mon)}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+.dia{overflow-x:auto}.dia svg{min-width:680px;width:100%;height:auto;display:block}
+svg text.t{font:600 13px "DM Sans",sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
+svg text.s{font:12px "DM Sans",sans-serif;fill:var(--mute)}
+svg [data-k]{transition:opacity .35s}svg g.n{cursor:pointer}svg g.n:hover rect{stroke-width:4}
+svg .glow{filter:drop-shadow(0 0 7px var(--pri))}svg g.sel rect{stroke-width:4}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}@media(max-width:760px){.sc{grid-template-columns:1fr}}
+#ssteps{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.st{width:100%;text-align:left;padding:8px 12px;font-size:16px}.st[aria-pressed=true]{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 14%,var(--card));font-weight:700}
+#panel{border-left:5px solid var(--pri);min-height:150px}#panel h3{font-size:21px;margin-bottom:4px}
+.tag{display:inline-block;font-size:14px;border:1px solid var(--line);border-radius:20px;padding:0 10px;color:var(--mute);margin-top:6px}
+.prog{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 2px}.prog i{display:block;height:100%;width:0;background:var(--mon);transition:width .3s}
+.ph{font:800 24px "Bricolage Grotesque",sans-serif;margin:30px 0 10px;color:var(--pri)}
+.stp{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.stp .n{grid-row:span 3;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--pri) 16%,var(--card));color:var(--pri);display:grid;place-items:center;font-weight:700;border:2px solid var(--pri)}
+.stp.done .n{background:var(--mon);border-color:var(--mon);color:#fff}
+.stp h3{font-size:18px}.stp p{margin:0;color:var(--mute);font-size:16px}
+.stp label{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mute);cursor:pointer}.stp input{width:18px;height:18px;accent-color:var(--mon)}
+pre{position:relative;margin:4px 0;background:var(--code);color:#e8e6ff;padding:10px 74px 10px 12px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;font:14.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.cp{position:absolute;top:6px;right:6px;padding:2px 10px;font-size:13px;background:#2b2f4a;color:#e8e6ff;border-color:#454a72}
+code{font:14.5px ui-monospace,Menlo,Consolas,monospace}
+.note{border-left:5px solid var(--mon);padding:10px 14px;margin:14px 0;background:var(--card);border-radius:0 10px 10px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:8px;color:var(--pri)}details p{margin:6px 0}
+footer{background:var(--hero);color:#d8d4ff;padding:34px 18px}footer a{color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<nav aria-label="Chapters"><a href="#c1">1 Terraform</a><a href="#c2">2 Why</a><a href="#c3">3 Architecture</a><a href="#c4">4 Build steps</a><a href="#c5">5 Alerts</a><a href="#c6">6 Fixes</a><a href="#c7">7 Q&amp;A</a><button id="theme">Light / Dark</button></nav>
+<header class="hero"><div class="wrap">
+<h1>Build a 3-Tier App on AWS with Terraform</h1>
+<p>From zero to a live, self-healing website with monitoring and alerts. Written so that a non-IT reader can follow every step, in order.</p>
+<div class="by"><span>Created by <b>Rutuja Naik</b></span>
+<a href="https://www.linkedin.com/in/rutuja-naik07/" target="_blank" rel="noopener">LinkedIn</a>
+<a href="https://github.com/Rutuja-Naik07" target="_blank" rel="noopener">GitHub</a>
+<a href="https://github.com/Rutuja-Naik07/3-Tier-Using-Terraform.git" target="_blank" rel="noopener">Project repo</a></div></div></header>
+<div class="map"><a href="#c1"><i>1</i><b>What is Terraform?</b><span>The idea, in plain words</span></a><a href="#c3"><i>3</i><b>What we are building</b><span>Click the architecture</span></a><a href="#c4"><i>4</i><b>How we built it</b><span>Every command, step by step</span></a><a href="#c5"><i>5</i><b>Alerts and storage</b><span>CloudWatch, SNS, S3</span></a></div>
+
+<main>
+<section class="ch" id="c1"><div class="chh"><div class="num">1</div><div><h2>What is Terraform?</h2><p>Start here. Choose the explanation that suits you.</p></div></div>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-w="0">In everyday words</button><button role="tab" aria-selected="false" data-w="1">In technical words</button></div>
+<div class="card" id="whatbox"></div>
+<div class="three"><div class="card"><b>Write</b>You describe what you want in simple text files.</div><div class="card"><b>Preview</b>Terraform shows what it will create. Nothing is built yet.</div><div class="card"><b>Build</b>One command creates everything, in the right order.</div></div></section>
+
+<section class="ch" id="c2"><div class="chh"><div class="num">2</div><div><h2>Why do we use Terraform?</h2><p>Clicking in the AWS console works once. It does not work well the tenth time.</p></div></div>
+<div class="two"><div class="card bad"><h3>Without Terraform</h3><ul><li>Dozens of manual clicks, easy to miss one</li><li>No record of what was built</li><li>A test copy means starting over</li><li>Leftovers keep costing money</li></ul></div>
+<div class="card good"><h3>With Terraform</h3><ul><li>One command builds all of it</li><li>The setup is saved as files in Git</li><li>The same code rebuilds an identical copy</li><li>One command removes everything</li></ul></div></div></section>
+
+<section class="ch" id="c3"><div class="chh"><div class="num">3</div><div><h2>What we are building</h2><p>The full architecture. Click any box, or pick a story below and press Play.</p></div></div>
+<div class="card dia"><svg id="dia" viewBox="0 0 900 520" role="img" aria-label="Full architecture: users, internet gateway, load balancer, web, app and database tiers in two zones, with CloudWatch, SNS, Prometheus, Grafana and S3"></svg></div>
+<div class="tabs" id="sctabs" style="margin-top:14px"></div>
+<div class="sc"><div><ol id="ssteps"></ol><p style="margin-top:10px"><button class="play" id="play">Play the story</button> <button id="showall">Show everything</button></p></div><div class="card" id="panel" aria-live="polite"></div></div>
+<div class="note"><b>Remember the restaurant:</b> web servers are the waiters, app servers the kitchen, the database the locked pantry. Everything is built twice, in two Availability Zones (separate AWS data centres), so one failure never stops the site.</div></section>
+
+<section class="ch" id="c4"><div class="chh"><div class="num">4</div><div><h2>How we built it, step by step</h2><p>Follow the steps in order. Copy each command and tick it off.</p></div></div>
+<div class="prog"><i id="bar"></i></div><small id="ptxt"></small>
+<div id="steps"></div>
+<div class="note"><b>Tip:</b> run <code>terraform</code> commands inside the folder that contains the <code>.tf</code> files (<code>3-Tier-Using-Terraform</code>). In the story in chapter 3, switch to <b>How Terraform builds it</b> to watch the order Terraform follows.</div>
+<h3 style="margin:26px 0 8px;font-size:22px">What each file creates</h3>
+<div class="card scroll"><table><tr><th>File</th><th>Creates</th></tr>
+<tr><td><code>provider.tf</code>, <code>variables.tf</code></td><td>AWS connection and adjustable settings</td></tr>
+<tr><td><code>vpc.tf</code>, <code>subnets.tf</code></td><td>Private network and six subnets</td></tr>
+<tr><td><code>igw.tf</code>, <code>nat_gateway.tf</code>, <code>route_private.tf</code></td><td>Internet door, one-way door, routes</td></tr>
+<tr><td><code>alb_sg.tf</code>, <code>web_sg.tf</code>, <code>app_sg.tf</code>, <code>db_sg.tf</code></td><td>Firewalls, each tier trusts only the one before</td></tr>
+<tr><td><code>alb.tf</code>, <code>auto-scaling-group.tf</code>, <code>install-apache.sh</code></td><td>Load balancer and self-healing web servers</td></tr>
+<tr><td><code>ec2.tf</code>, <code>rds.tf</code>, <code>outputs.tf</code></td><td>App servers, database, website address</td></tr>
+<tr><td><code>monitoring.tf</code></td><td>CloudWatch alarms, SNS topic and email, S3 bucket</td></tr></table></div></section>
+
+<section class="ch" id="c5"><div class="chh"><div class="num">5</div><div><h2>Storage and alerts: how they work</h2><p>Where data lives, and how you hear about problems.</p></div></div>
+<div class="card scroll"><table><tr><th>Alarm (CloudWatch)</th><th>Fires when</th><th>Meaning</th></tr>
+<tr><td>web-cpu-high</td><td>Web CPU above 70% for 10 minutes</td><td>Servers are overloaded</td></tr>
+<tr><td>alb-5xx-errors</td><td>More than 10 server errors in 5 minutes</td><td>Visitors are seeing errors</td></tr>
+<tr><td>unhealthy-web-servers</td><td>Any server fails its health check</td><td>A server is down</td></tr>
+<tr><td>rds-cpu-high</td><td>Database CPU above 80% for 10 minutes</td><td>Database is under strain</td></tr></table></div>
+<div class="two" style="margin-top:14px"><div class="card"><h3>Where data is kept</h3><ul><li><b>RDS database:</b> your application data, with a standby copy</li><li><b>CloudWatch:</b> numbers and logs about the system</li><li><b>S3 bucket:</b> long-term archive, private, encrypted, files expire after 90 days</li></ul></div>
+<div class="card"><h3>How you get alerted</h3><ul><li>An alarm crosses its limit</li><li>CloudWatch tells the SNS topic</li><li>SNS emails you</li><li>You open Grafana to see the graph</li></ul></div></div>
+<div class="note"><b>Honest scope:</b> <code>monitoring.tf</code> creates CloudWatch alarms, SNS and S3. Prometheus and Grafana are shown in the design as the dashboard layer and run on a small monitoring server. They are an optional add-on and are not in the Terraform zip yet.</div></section>
+
+<section class="ch" id="c6"><div class="chh"><div class="num">6</div><div><h2>Problems we met and how we fixed them</h2><p>You will probably hit one of these too.</p></div></div>
+<details><summary>Terraform asks &ldquo;Enter a value&rdquo; for var.db_password</summary><p>That is the database master password. Choose one (8 to 41 characters, no spaces or <code>/ " @</code>), for example <code>Magic2026Vault</code>. Use <code>export TF_VAR_db_password='...'</code> to avoid retyping.</p></details>
+<details><summary>FreeTierRestrictionError on the database</summary><p>Free accounts allow only 1 day of backups. In <code>rds.tf</code> change <code>backup_retention_period = 7</code> to <code>1</code> and run <code>terraform apply</code> again.</p></details>
+<details><summary>The website shows the old page</summary><p>Startup scripts run only when a server is created. Run <code>terraform apply</code>, then terminate the old web servers one at a time in the EC2 console so Auto Scaling replaces them.</p></details>
+<details><summary>502 or 503 right after apply</summary><p>Wait 2 to 3 minutes while the servers install Apache and pass health checks.</p></details>
+<details><summary>No alert email arrives</summary><p>Open the first email from AWS Notifications and click <b>Confirm subscription</b>. Check the spam folder.</p></details></section>
+
+<section class="ch" id="c7"><div class="chh"><div class="num">7</div><div><h2>Scenario-based interview questions</h2><p>Click a question to see the answer.</p></div></div><div id="qalist"></div></section>
+</main>
+<footer><div class="wrap"><p><b>Created by Rutuja Naik.</b> <a href="https://www.linkedin.com/in/rutuja-naik07/" target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="https://github.com/Rutuja-Naik07" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://github.com/Rutuja-Naik07/3-Tier-Using-Terraform.git" target="_blank" rel="noopener">Repository</a></p><p>Run <code>terraform destroy</code> after practice. NAT gateways and the database bill by the hour.</p></div></footer>
+<script>
+var $=function(s){return document.querySelector(s)},$$=function(s){return document.querySelectorAll(s)};
+var W=["<h3>A blueprint for the cloud</h3><p>Imagine building ten identical houses. You draw one blueprint and builders follow it every time. Terraform does this for computers on the internet. You write what you want (&ldquo;two servers, a database, a load balancer&rdquo;) in text files, and Terraform builds it all in the right order, without you clicking through websites.</p>","<h3>Infrastructure as Code</h3><p>Terraform, by HashiCorp, is a declarative IaC tool. You describe the desired end state in HCL. Terraform compares it with its state file, builds a dependency graph, and calls the provider&rsquo;s API (here AWS) to create, update or delete resources until reality matches the code. The same workflow works on AWS, Azure and Google Cloud.</p>"];
+function setW(i){$$("[data-w]").forEach(function(b){b.setAttribute("aria-selected",b.dataset.w==i)});$("#whatbox").innerHTML=W[i]}
+$$("[data-w]").forEach(function(b){b.onclick=function(){setW(b.dataset.w)}});setW(0);
+
+var I={users:["Users","Your visitors","Anyone with a browser. They send a request to the load balancer address and can never reach your servers directly.","Not created by Terraform"],
+igw:["Internet Gateway","The front door of your network","Connects your private AWS network (the VPC) to the internet. Visitor traffic enters here and is passed on to the load balancer.","igw.tf"],
+alb:["Load Balancer","Shares visitors across servers","Checks every web server every 15 seconds and sends traffic only to healthy ones, in both zones.","alb.tf, alb_sg.tf"],
+web:["Web tier","Apache servers in an Auto Scaling Group","Serve the web page. When average CPU passes 50% more servers are added. A failed server is replaced automatically.","auto-scaling-group.tf, web_sg.tf, install-apache.sh"],
+nat:["NAT Gateway","A one-way door for private servers","Lets private servers download updates while blocking the internet from connecting in. One per zone.","nat_gateway.tf, route_private.tf"],
+app:["App tier","Private servers on port 8080","The business logic. They have no public address, and only the web servers may talk to them.","ec2.tf, app_sg.tf"],
+db:["Database (RDS MySQL)","Primary in one zone, standby in the other","Stores your data encrypted, with automatic backups. If the primary fails the standby takes over, usually within one to two minutes.","rds.tf, db_sg.tf"],
+cw:["CloudWatch","Collects numbers and logs, raises alarms","AWS sends CPU, request counts, errors and database figures here automatically. Alarms watch those numbers and trigger SNS when a limit is crossed.","monitoring.tf"],
+sns:["SNS","The messenger","When an alarm fires, CloudWatch posts a message to an SNS topic. SNS forwards it to everyone subscribed, here by email. SMS and chat tools can subscribe too.","monitoring.tf"],
+admin:["You, the admin","Receives the alert","You get an email such as ALARM: three-tier-web-cpu-high. You must click Confirm subscription in the very first email.","monitoring.tf (alert_email)"],
+prom:["Prometheus","Collects detailed server metrics","Scrapes metrics from the web servers every few seconds and stores them as time series. Good for fine-grained graphs. Optional add-on.","Optional add-on"],
+graf:["Grafana","Live dashboards","Draws graphs from Prometheus and from CloudWatch on one screen, so you can see what happened when an alert arrives. Optional add-on.","Optional add-on"],
+s3:["S3 bucket","Long-term storage","A private, encrypted, versioned bucket for logs, exports and backups. Files older than 90 days expire. Cheap and very durable.","monitoring.tf"]};
+
+var NS=[["users",225,8,120,28,"var(--pri)","Users"],["igw",225,54,120,28,"var(--pri)","Internet Gateway"],["alb",60,108,450,28,"var(--pri)","Application Load Balancer"],
+["cw",620,118,250,44,"var(--mon)","CloudWatch"],["sns",620,206,250,40,"var(--alert)","SNS Topic"],["admin",620,284,250,40,"var(--alert)","You: email alert"],["prom",620,350,110,40,"var(--mon)","Prometheus"],["graf",760,350,110,40,"var(--mon)","Grafana"],["s3",620,432,250,44,"var(--s3)","S3 bucket"]];
+var s='<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--pri)"/></marker></defs>';
+function R(x,y,w,h,c,d,r){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r||8)+'" style="fill:'+(d?'none':'var(--card)')+';stroke:'+c+';stroke-width:2'+(d?';stroke-dasharray:6 5':'')+'"/>'}
+function TX(x,y,t,c){return '<text x="'+x+'" y="'+y+'" class="'+(c||'t')+'">'+t+'</text>'}
+function LN(a,b,d){return '<path data-a="'+a+'" data-b="'+b+'" d="'+d+'" marker-end="url(#ar)" style="stroke:var(--pri);stroke-width:2;fill:none"/>'}
+s+='<g data-k="f:vpc">'+R(10,96,550,410,"var(--line)",1,14)+TX(285,502,"VPC 10.0.0.0/16","s").replace('class="s"','class="s" style="text-anchor:middle"')+'</g>';
+s+='<g data-k="f:mon">'+R(590,96,300,410,"var(--line)",1,14)+TX(740,90,"Monitoring and storage","s").replace('class="s"','class="s" style="text-anchor:middle"')+'</g>';
+var sub='';[["A",34],["B",304]].forEach(function(z){var x=z[1];sub+=R(x-10,148,252,340,"var(--line)",1,10)+TX(x+116,480,"Availability Zone "+z[0],"s").replace('class="s"','class="s" style="text-anchor:middle"')+R(x,158,232,108,"var(--web)",1)+TX(x+8,174,"Public subnet","s").replace('class="s"','class="s" style="text-anchor:start"')+R(x,276,232,80,"var(--app)",1)+TX(x+8,292,"Private app subnet","s").replace('class="s"','class="s" style="text-anchor:start"')+R(x,366,232,80,"var(--db)",1)+TX(x+8,382,"Private database subnet","s").replace('class="s"','class="s" style="text-anchor:start"')});
+s+='<g data-k="f:sub">'+sub+'</g>';
+s+=LN("users","igw","M285 36L285 54")+LN("igw","alb","M285 82L285 108");
+[["A",34],["B",304]].forEach(function(z){var cx=z[1]+170;s+=LN("alb","web","M"+cx+" 136L"+cx+" 182")+LN("web","app","M"+cx+" 210L"+cx+" 306")+LN("app","db","M"+cx+" 334L"+cx+" 396")});
+s+=LN("web","cw","M560 196L620 146")+LN("web","prom","M560 300L620 370")+LN("db","s3","M560 420L620 454")+LN("cw","sns","M745 162L745 206")+LN("sns","admin","M745 246L745 284")+LN("prom","graf","M730 370L760 370")+LN("cw","s3","M870 140C896 140 896 454 870 454");
+NS.forEach(function(n){s+='<g class="n" data-k="'+n[0]+'" tabindex="0" role="button" aria-label="'+n[6]+'">'+R(n[1],n[2],n[3],n[4],n[5])+TX(n[1]+n[3]/2,n[2]+n[4]/2+4,n[6])+'</g>'});
+[["A",34],["B",304]].forEach(function(z){var x=z[1]+16;
+s+='<g class="n" data-k="web" tabindex="0" role="button" aria-label="Web server">'+R(x,182,200,28,"var(--web)")+TX(x+100,200,"Web (Apache)")+'</g>';
+s+='<g class="n" data-k="nat" tabindex="0" role="button" aria-label="NAT Gateway">'+R(x,222,104,28,"var(--pri)")+TX(x+52,240,"NAT Gateway")+'</g>';
+s+='<g class="n" data-k="app" tabindex="0" role="button" aria-label="App server">'+R(x,306,200,28,"var(--app)")+TX(x+100,324,"App server")+'</g>';
+s+='<g class="n" data-k="db" tabindex="0" role="button" aria-label="Database">'+R(x,396,200,28,"var(--db)")+TX(x+100,414,z[0]==="A"?"RDS Primary":"RDS Standby")+'</g>'});
+$("#dia").innerHTML=s;
+
+var SC=[{n:"A visitor opens the site",k:"p",s:[[["users"],"The visitor sends a request","Someone types the load balancer address into a browser."],[["igw"],"It enters through the Internet Gateway","The only door from the internet into your network."],[["alb"],"The load balancer picks a server","It chooses a healthy web server in either zone."],[["web"],"A web server answers","Apache serves the page. It accepts traffic only from the load balancer."],[["app"],"The web tier asks the app tier","Private servers run the logic. They have no public address."],[["db"],"The app reads or writes data","The database is reachable only from the app tier."]]},
+{n:"Where data is stored",k:"p",s:[[["app","db"],"The app saves data in the database","Every order, user or record is written to the RDS primary."],[["db"],"A standby copy is kept","RDS copies each write to the standby in the other zone, ready to take over."],[["web","cw"],"Numbers and logs flow to CloudWatch","CPU, requests and errors are recorded automatically."],[["cw","s3"],"Logs and exports go to S3","S3 is the cheap, long-term archive. Files expire after 90 days."],[["db","s3"],"Backups and exports","RDS keeps automatic backups, and snapshots can be exported to S3."]]},
+{n:"Something breaks: the alert",k:"p",s:[[["web"],"A problem appears","CPU spikes or a server stops answering."],[["web","cw"],"CloudWatch notices","It checks the numbers every minute against the alarm limits."],[["cw","sns"],"The alarm fires","CloudWatch sends a message to the SNS topic."],[["sns","admin"],"You get an email","SNS delivers the alert, for example ALARM: web-cpu-high."],[["web","prom","graf"],"You investigate in Grafana","Prometheus has detailed history, Grafana draws it. Meanwhile Auto Scaling may already be adding or replacing servers."]]},
+{n:"How Terraform builds it",k:"b",s:[[["users"],"Start: nothing exists yet","Only your visitors. Terraform has not built anything."],[["f:vpc"],"1. Create the VPC (vpc.tf)","Your own private network in AWS."],[["f:sub"],"2. Carve out subnets (subnets.tf)","Six rooms: public, app and database in two zones."],[["igw"],"3. Attach the Internet Gateway (igw.tf)","The door between visitors and your network."],[["nat"],"4. NAT gateways and private routes","A one-way door for private servers. Database subnets get no route out."],[[],"5. Firewalls (*_sg.tf)","Each tier accepts traffic only from the tier before it."],[["alb"],"6. Load balancer (alb.tf)","The single public entry point."],[["web","app"],"7. Web and app servers","Auto Scaling Group with Apache, plus private app servers."],[["db"],"8. Database (rds.tf)","MySQL with a standby in the second zone."],[["f:mon","cw","sns","admin","s3"],"9. Monitoring (monitoring.tf)","CloudWatch alarms, the SNS topic with your email, and the S3 bucket."],[["prom","graf"],"10. Prometheus and Grafana (optional)","Dashboard add-on on a small monitoring server."]]}];
+var cs=0,ci=0,tm=[];
+function panel(h,t,f){$("#panel").innerHTML="<h3>"+h+"</h3>"+t+(f?'<span class="tag">'+f+"</span>":"")}
+function view(si,i){cs=si;ci=i;var sc=SC[si],set={};if(sc.k==="p"){set["f:vpc"]=set["f:sub"]=set["f:mon"]=1}
+for(var j=0;j<=i;j++)sc.s[j][0].forEach(function(t){set[t]=1});var cur=sc.s[i][0];
+$$("#dia [data-k]").forEach(function(e){var k=e.dataset.k;e.style.opacity=set[k]?1:(sc.k==="b"?.06:.18);e.classList.toggle("glow",cur.indexOf(k)>-1);e.classList.remove("sel")});
+$$("#dia [data-a]").forEach(function(e){e.style.opacity=(set[e.dataset.a]&&set[e.dataset.b])?1:.06});
+$$(".st").forEach(function(b,x){b.setAttribute("aria-pressed",x===i)});$$("#sctabs button").forEach(function(b,x){b.setAttribute("aria-selected",x===si)});
+var st=sc.s[i];panel(st[1],"<p>"+st[2]+"</p>","Step "+(i+1)+" of "+sc.s.length)}
+function list(si){$("#ssteps").innerHTML="";SC[si].s.forEach(function(st,i){var li=document.createElement("li"),b=document.createElement("button");b.className="st";b.textContent=st[1];b.onclick=function(){stop();view(si,i)};li.appendChild(b);$("#ssteps").appendChild(li)})}
+function stop(){tm.forEach(clearTimeout);tm=[]}
+function pick(si){stop();list(si);view(si,0)}
+SC.forEach(function(sc,i){var b=document.createElement("button");b.setAttribute("role","tab");b.textContent=sc.n;b.onclick=function(){pick(i)};$("#sctabs").appendChild(b)});
+$("#play").onclick=function(){stop();SC[cs].s.forEach(function(_,i){tm.push(setTimeout(function(){view(cs,i)},i*1800))})};
+function all(){stop();$$("#dia [data-k],#dia [data-a]").forEach(function(e){e.style.opacity=1;e.classList.remove("glow","sel")});$$(".st").forEach(function(b){b.setAttribute("aria-pressed","false")});panel("Everything at once","<p>Click any box to learn what it does and which Terraform file creates it.</p>")}
+$("#showall").onclick=all;
+$$("#dia g.n").forEach(function(g){var f=function(){stop();var k=g.dataset.k,i=I[k];all();$$('#dia g.n[data-k="'+k+'"]').forEach(function(e){e.classList.add("sel")});panel(i[0],"<b>"+i[1]+"</b><p>"+i[2]+"</p>","File: "+i[3])};g.onclick=f;g.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
+pick(0);
+
+var C=[["Prepare the server","Update the server","sudo yum update -y","Brings the server&rsquo;s software up to date."],["Prepare the server","Add helper tools","sudo yum install -y yum-utils shadow-utils","Tools needed to add new software sources."],["Prepare the server","Add the Terraform download source","sudo yum-config-manager --add-repo https://rpm.releases.hashicorp.com/AmazonLinux/hashicorp.repo","Tells the server to download Terraform from HashiCorp, the official source."],["Prepare the server","Install Terraform","sudo yum install terraform -y","Installs Terraform itself."],["Prepare the server","Install the AWS command line tool","sudo yum install awscli -y","Lets the server talk to your AWS account."],["Prepare the server","Check it installed","aws --version","Prints a version number if the install worked."],["Prepare the server","Log in to AWS","aws configure","Asks for your Access Key, Secret Key, region (ap-south-1) and output format. This is the login Terraform uses."],
+["Get the project","Make a working folder","mkdir terraform-project &amp;&amp; cd terraform-project","Creates a folder and enters it. The git init in the original history is optional."],["Get the project","Download the project","git clone https://github.com/Rutuja-Naik07/3-Tier-Using-Terraform.git","Copies the project files from GitHub."],["Get the project","Enter the project folder","cd 3-Tier-Using-Terraform &amp;&amp; ls -la","You should now see the .tf files."],
+["Build with Terraform","Download the AWS plugin","terraform init","Downloads the plugin that lets Terraform talk to AWS."],["Build with Terraform","Check for mistakes","terraform validate","You want to see: Success! The configuration is valid."],["Build with Terraform","Choose the database password","export TF_VAR_db_password='Magic2026Vault'","Saves the password for this session so Terraform stops asking."],["Build with Terraform","Preview and save the plan","terraform plan -out=tfplan","Shows everything it will create and saves the plan to a file."],["Build with Terraform","Build everything","terraform apply tfplan","Creates the real resources. The database takes about 10 minutes."],
+["Turn on monitoring","Set your alert email","export TF_VAR_alert_email='you@example.com'","The address that receives alarm emails. Use your real one."],["Turn on monitoring","Add the monitoring pieces","terraform apply","Adds only the new CloudWatch, SNS and S3 resources from monitoring.tf. Type yes when asked."],["Turn on monitoring","Confirm the email","","Open the email from AWS Notifications and click Confirm subscription. No alerts arrive until you do."],
+["Check and clean up","Get the website address","terraform output alb_dns_name","Open the address in a browser. Wait 2 to 3 minutes after apply."],["Check and clean up","See the folder layout","sudo yum install tree -y &amp;&amp; tree","Shows the project&rsquo;s files as a tree."],["Check and clean up","Remove everything when finished","terraform destroy","Deletes all resources so billing stops. Type yes to confirm."]];
+var sd=$("#steps"),lg="";C.forEach(function(c,i){if(c[0]!==lg){lg=c[0];var h=document.createElement("div");h.className="ph";h.textContent=c[0];sd.appendChild(h)}
+var d=document.createElement("div");d.className="stp";d.innerHTML='<div class="n">'+(i+1)+"</div><h3>"+c[1]+"</h3>"+(c[2]?'<pre><code>'+c[2]+'</code><button class="cp">Copy</button></pre>':"")+"<p>"+c[3]+'</p><label><input type="checkbox"> Done</label>';sd.appendChild(d);
+d.querySelector("input").onchange=function(){d.classList.toggle("done",this.checked);up()};
+var cp=d.querySelector(".cp");if(cp)cp.onclick=function(e){var b=e.target,t=d.querySelector("code").textContent;try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copied"},function(){b.textContent="Select it"})}catch(x){b.textContent="Select it"}setTimeout(function(){b.textContent="Copy"},1500)}});
+function up(){var n=$$(".stp input:checked").length;$("#bar").style.width=(n/C.length*100)+"%";$("#ptxt").textContent=n+" of "+C.length+" steps done"}up();
+
+var Q=[["Someone deletes a server by hand in the console. What does Terraform do?","The next plan sees the server missing compared with the code and the state file (drift). Running apply recreates it."],["Two teammates run apply at the same time. What goes wrong?","They could corrupt the shared state file. Use a remote backend such as S3 with DynamoDB locking so only one apply runs at a time."],["How do you keep the database password safe?","Mark the variable sensitive, pass it with TF_VAR or a secrets tool, and never commit it. The state file still holds it, so keep state in an encrypted remote backend. In production use AWS Secrets Manager."],["An entire Availability Zone goes down. What happens?","Health checks fail for that zone&rsquo;s servers and the load balancer sends everything to the other zone. RDS Multi-AZ promotes the standby, and Auto Scaling launches replacements."],["The site becomes slow at 2 a.m. How do you find out?","A CloudWatch alarm such as web-cpu-high or alb-5xx-errors fires, publishes to the SNS topic, and SNS emails the on-call person. They open Grafana to see the history."],["CloudWatch, Prometheus and Grafana: who does what?","CloudWatch gathers AWS-level metrics and raises alarms. Prometheus scrapes detailed metrics from the servers. Grafana draws dashboards from both. SNS delivers the alerts."],["apply fails halfway (for example the free-tier error). Is everything lost?","No. The state file records what already exists. Fix the problem and apply again, and only the missing parts are created."],["Plan versus apply?","Plan is a safe preview that changes nothing. Apply makes the real changes. Teams review the plan first."],["How do you change server size without downtime?","Change instance_type, so the launch template gets a new version. The Auto Scaling Group&rsquo;s rolling refresh replaces servers a few at a time."],["What is the state file and what if it is lost?","terraform.tfstate maps code to real resources. Without it Terraform may try to create duplicates. Rebuild with terraform import, and keep remote, versioned state."],["Why are database subnets private with no internet route?","Even if a firewall rule is wrong, the database cannot be reached from the internet. Only the app tier may connect on port 3306."],["Someone runs destroy on production by mistake. How do you reduce the risk?","Separate accounts and state per environment, prevent_destroy on critical resources, deletion protection and backups, and plan review in a CI pipeline."]];
+$("#qalist").innerHTML=Q.map(function(q){return"<details><summary>"+q[0]+"</summary><p>"+q[1]+"</p></details>"}).join("");
+$("#theme").onclick=function(){var r=document.documentElement,d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"};
+</script></body></html>
